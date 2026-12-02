@@ -1,6 +1,6 @@
 """
 Conselho do Dia — publica 1 Story por dia no Instagram, em ciclo de 60 dias.
-Versão 2.2 (API do Instagram com login do Instagram)
+Versão 2.3 (API do Instagram com login do Instagram)
 
 Não é preciso editar nada aqui. A chave fica guardada nos "Secrets" do GitHub:
   IG_TOKEN -> token gerado no painel da Meta (Instagram > Configuração da API com login do Instagram)
@@ -66,6 +66,11 @@ def main():
             if any(l.startswith(f"{hoje:%Y-%m-%d}") for l in f):
                 print(f"O Story de hoje ({hoje}) já foi publicado. Nada a fazer.")
                 return
+    # O GitHub às vezes roda o agendamento com quase um dia de atraso, e ele pode
+    # cair de madrugada. Execuções agendadas não publicam antes das 5h30.
+    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and (agora.hour, agora.minute) < (5, 30):
+        print(f"Execução agendada às {agora:%H:%M}: cedo demais, nada a fazer.")
+        return
     imagem = f"{URL_IMAGENS}/conselho-do-dia-{dia:02d}.jpg"
 
     conta = chamar("GET", "me", fields="user_id,username")
